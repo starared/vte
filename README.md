@@ -98,7 +98,7 @@ docker compose up -d
 
 ### Prerequisites
 
-- Go 1.26+ ([Download](https://go.dev/dl/))
+- Go 1.26.11+ ([Download](https://go.dev/dl/))
 - Node.js 22.18+ (22.x) or 24.11+ ([Download](https://nodejs.org/))
 
 ### Quick Start
@@ -122,13 +122,13 @@ cd vte
 
 # 2. Build frontend
 cd frontend
-npm install
+npm ci
 npm run build
 cd ..
 
 # 3. Build backend
 cd backend
-go mod tidy
+go mod download
 go build -o vte .    # Linux/Mac
 go build -o vte.exe .  # Windows
 cd ..
@@ -312,7 +312,7 @@ VTE works with any OpenAI-compatible API. Here are some examples:
 ## 🛠️ Development
 
 ### Prerequisites
-- Go 1.26+
+- Go 1.26.11+
 - Node.js 22.18+ (22.x) or 24.11+
 - npm or yarn
 
@@ -324,12 +324,12 @@ cd vte
 
 # Build frontend
 cd frontend
-npm install
+npm ci
 npm run build
 
 # Build backend
 cd ../backend
-go mod tidy
+go mod download
 go build -o vte .
 
 # Run

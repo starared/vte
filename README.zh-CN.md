@@ -119,10 +119,10 @@ chmod +x start.sh && ./start.sh
 **手动构建：**
 ```bash
 # 构建前端
-cd frontend && npm install && npm run build
+cd frontend && npm ci && npm run build
 
 # 构建后端
-cd ../backend && go mod tidy && go build -o vte .
+cd ../backend && go build -mod=readonly -o vte .
 
 # 运行
 ./vte
@@ -266,7 +266,7 @@ VTE 支持任何 OpenAI 兼容的 API。以下是一些示例：
 ## 🛠️ 开发指南
 
 ### 环境要求
-- Go 1.26+
+- Go 1.26.11+
 - Node.js 22.x（至少 22.18）或 24.11 及以上版本
 
 ### 安装步骤
@@ -277,12 +277,12 @@ cd vte
 
 # 构建前端
 cd frontend
-npm install
+npm ci
 npm run build
 
 # 构建后端
 cd ../backend
-go mod tidy
+go mod download
 go build -o vte .
 
 # 运行

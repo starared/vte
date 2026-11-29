@@ -1,6 +1,6 @@
 module vte
 
-go 1.26.0
+go 1.26.11
 
 require (
 	github.com/gin-gonic/gin v1.12.0
