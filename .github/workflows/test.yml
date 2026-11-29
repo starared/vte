@@ -45,5 +45,6 @@ jobs:
           docker run -d --name vte-pr -p 127.0.0.1:18050:8050 vte:pr
       - name: Check API health and the bundled frontend
         run: |
-          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 http://127.0.0.1:18050/health | jq -e '.status == "ok"'
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 2 --output "$RUNNER_TEMP/vte-health.json" http://127.0.0.1:18050/health
+          jq -e '.status == "ok"' "$RUNNER_TEMP/vte-health.json"
           curl --fail --silent --show-error http://127.0.0.1:18050/login | grep -F '<div id="app"></div>'
