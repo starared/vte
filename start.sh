@@ -68,7 +68,7 @@ if ! command -v node &> /dev/null; then
             sudo yum install -y nodejs npm || sudo dnf install -y nodejs npm
             ;;
         *)
-            echo "[错误] 无法自动安装，请手动安装 Node.js 18+: https://nodejs.org/"
+            echo "[错误] 无法自动安装，请手动安装 Node.js 22.x（至少 22.18）或 24.11 及以上版本: https://nodejs.org/"
             exit 1
             ;;
     esac

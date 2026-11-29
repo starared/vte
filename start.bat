@@ -27,7 +27,7 @@ if %errorlevel% neq 0 (
     echo [提示] 未检测到 Node.js，正在自动安装...
     winget install OpenJS.NodeJS.LTS --silent --accept-package-agreements --accept-source-agreements
     if %errorlevel% neq 0 (
-        echo [错误] 自动安装失败，请手动安装 Node.js 18+
+        echo [错误] 自动安装失败，请手动安装 Node.js 22.x（至少 22.18）或 24.11 及以上版本
         echo 下载地址: https://nodejs.org/
         pause
         exit /b 1
