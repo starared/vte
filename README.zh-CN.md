@@ -73,41 +73,24 @@ volumes:
 
 运行：
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-**更新到最新版本：**
+**更新已有部署**
 
-⚠️ **重要提示**：
-1. 更新时必须使用 `-v vte-data:/app/data` 挂载数据卷
-2. 更新前建议先在设置页面复制保存你的 API Key
+- **Dockge**　在现有容器组中更新。使用发布镜像时，拉取更新并重新部署同一个容器组；使用源码构建时，先更新源码，再重新构建服务。沿用原容器组名称、Compose 文件和环境变量。
+- **Docker Compose**　在原项目目录执行对应命令，并沿用部署时的项目名、Compose 文件、环境文件和终端环境变量。如果原命令使用了 `-p`、`-f` 或 `--env-file`，仍需把它们传给 `docker compose`。若服务名称不是 `vte`，请换成实际名称。
 
-使用更新脚本（推荐）：
-```bash
-# Linux/Mac
-chmod +x update.sh && ./update.sh
+  ```bash
+  # 使用 image 的部署：拉取已配置的镜像标签并更新服务
+  docker compose up -d --no-deps --no-build --pull always vte
 
-# Windows
-update.bat
-```
+  # 使用 build 的部署：先更新本地源码，再构建并重新创建服务
+  docker compose up -d --no-deps --build vte
+  ```
 
-或手动更新：
-```bash
-# 拉取最新镜像
-docker pull rtyedfty/vte:latest
-
-# 停止并删除旧容器
-docker stop vte && docker rm vte
-
-# 启动新容器（数据会保留）
-docker run -d --name vte -p 8050:8050 -v vte-data:/app/data --restart unless-stopped rtyedfty/vte:latest
-```
-
-**检查数据卷是否正确挂载：**
-```bash
-docker inspect vte | grep vte-data
-```
-应该看到 `/app/data` 挂载到 `vte-data` 卷
+  使用默认服务名和原 Compose 环境时，也可以运行 `sh update.sh image` 或 `sh update.sh build`，Windows 对应 `update.bat image` 或 `update.bat build`。脚本会先确认所选项目中已有该服务。
+- **独立 `docker run` 容器**　拉取要部署的镜像标签。停止旧容器前，找回原启动命令，用 `docker inspect --format '{{json .Mounts}}' vte` 确认 `/app/data` 的实际挂载（Windows cmd 使用双引号）。核对卷名或宿主机目录、端口及绑定地址、环境变量或环境文件、网络和重启策略。如果数据库存放在持久化挂载之外，先备份数据库。停止并重命名旧容器，再用原有参数和新镜像创建容器。确认服务正常且原数据可见后，再清理旧容器。
 
 ---
 
@@ -136,10 +119,10 @@ chmod +x start.sh && ./start.sh
 **手动构建：**
 ```bash
 # 构建前端
-cd frontend && npm install && npm run build
+cd frontend && npm ci && npm run build
 
 # 构建后端
-cd ../backend && go mod tidy && go build -o vte .
+cd ../backend && go build -mod=readonly -o vte .
 
 # 运行
 ./vte
@@ -283,8 +266,8 @@ VTE 支持任何 OpenAI 兼容的 API。以下是一些示例：
 ## 🛠️ 开发指南
 
 ### 环境要求
-- Go 1.26+
-- Node.js 18+
+- Go 1.26.11+
+- Node.js 22.x（至少 22.18）或 24.11 及以上版本
 
 ### 安装步骤
 ```bash
@@ -294,12 +277,12 @@ cd vte
 
 # 构建前端
 cd frontend
-npm install
+npm ci
 npm run build
 
 # 构建后端
 cd ../backend
-go mod tidy
+go mod download
 go build -o vte .
 
 # 运行

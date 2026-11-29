@@ -73,29 +73,24 @@ volumes:
 
 Run:
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-**Update to latest version:**
-```bash
-# Pull latest image
-docker pull rtyedfty/vte:latest
+**Updating an existing deployment**
 
-# Stop and remove old container
-docker stop vte && docker rm vte
+- **Dockge:** Open the existing stack. For a published image, pull the updated image and redeploy that stack. For a source build, update the source checkout and rebuild the service. Keep the stack name, Compose files and environment.
+- **Docker Compose:** Run the applicable command in the original project directory, with the same project name, Compose files, environment files and shell environment used to deploy it. If you used options such as `-p`, `-f` or `--env-file`, pass them to `docker compose` again. Replace `vte` if your service has a different name.
 
-# Start new container (data will be preserved)
-docker run -d --name vte -p 8050:8050 -v vte-data:/app/data --restart unless-stopped rtyedfty/vte:latest
-```
+  ```bash
+  # image: pull the configured tag and update the service
+  docker compose up -d --no-deps --no-build --pull always vte
 
-Or use the update script:
-```bash
-# Linux/Mac
-chmod +x update.sh && ./update.sh
+  # build: update your source checkout first, then build and recreate the service
+  docker compose up -d --no-deps --build vte
+  ```
 
-# Windows
-update.bat
-```
+  For the default service name and original Compose environment, you can also run `sh update.sh image` or `sh update.sh build` (`update.bat image` or `update.bat build` on Windows). The scripts check for an existing service in the selected project.
+- **Standalone `docker run`:** Pull the image tag you intend to deploy. Before stopping the old container, recover the original run command and confirm the mount backing `/app/data` with `docker inspect --format '{{json .Mounts}}' vte` (use double quotes in Windows cmd). Record the actual volume name or host path, port and bind address, environment or env file, networks and restart policy. If your database is stored outside a persistent mount, back it up first. Stop and rename the old container, then recreate it with the original options and the updated image. Keep the old container and volume until you verify the new service and existing data.
 
 ---
 
@@ -103,8 +98,8 @@ update.bat
 
 ### Prerequisites
 
-- Go 1.26+ ([Download](https://go.dev/dl/))
-- Node.js 18+ ([Download](https://nodejs.org/))
+- Go 1.26.11+ ([Download](https://go.dev/dl/))
+- Node.js 22.18+ (22.x) or 24.11+ ([Download](https://nodejs.org/))
 
 ### Quick Start
 
@@ -127,13 +122,13 @@ cd vte
 
 # 2. Build frontend
 cd frontend
-npm install
+npm ci
 npm run build
 cd ..
 
 # 3. Build backend
 cd backend
-go mod tidy
+go mod download
 go build -o vte .    # Linux/Mac
 go build -o vte.exe .  # Windows
 cd ..
@@ -317,8 +312,8 @@ VTE works with any OpenAI-compatible API. Here are some examples:
 ## 🛠️ Development
 
 ### Prerequisites
-- Go 1.26+
-- Node.js 18+
+- Go 1.26.11+
+- Node.js 22.18+ (22.x) or 24.11+
 - npm or yarn
 
 ### Setup
@@ -329,12 +324,12 @@ cd vte
 
 # Build frontend
 cd frontend
-npm install
+npm ci
 npm run build
 
 # Build backend
 cd ../backend
-go mod tidy
+go mod download
 go build -o vte .
 
 # Run

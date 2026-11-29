@@ -1,41 +1,25 @@
 @echo off
-echo ========================================
-echo VTE 更新脚本
-echo ========================================
-echo.
+setlocal
+if not "%~2"=="" goto usage
+if /i "%~1"=="image" goto check
+if /i "%~1"=="build" goto check
 
-echo [1/3] 拉取最新镜像...
-docker pull rtyedfty/vte:latest
-if errorlevel 1 (
-    echo 错误: 拉取镜像失败
-    pause
+:usage
+echo Usage: update.bat image^|build (run in the original Compose project). 1>&2
+echo For Dockge, update the existing stack. For docker run, see the README. 1>&2
+exit /b 2
+
+:check
+set "VTE_CONTAINER="
+for /f "delims=" %%I in ('docker compose ps --all --quiet vte') do set "VTE_CONTAINER=%%I"
+if not defined VTE_CONTAINER (
+    echo No existing vte service in this Compose project. Check the original deployment and README. 1>&2
     exit /b 1
 )
+if /i "%~1"=="build" goto build
+docker compose up -d --no-deps --no-build --pull always vte
+exit /b %errorlevel%
 
-echo.
-echo [2/3] 停止并删除旧容器...
-docker stop vte 2>nul
-timeout /t 2 /nobreak >nul
-docker rm vte 2>nul
-
-echo.
-echo [3/3] 启动新容器（数据会保留）...
-docker run -d ^
-  --name vte ^
-  -p 8050:8050 ^
-  -v vte-data:/app/data ^
-  --restart unless-stopped ^
-  rtyedfty/vte:latest
-
-if errorlevel 1 (
-    echo 错误: 启动容器失败
-    pause
-    exit /b 1
-)
-
-echo.
-echo ========================================
-echo 更新完成！
-echo 访问: http://localhost:8050
-echo ========================================
-pause
+:build
+docker compose up -d --no-deps --build vte
+exit /b %errorlevel%
